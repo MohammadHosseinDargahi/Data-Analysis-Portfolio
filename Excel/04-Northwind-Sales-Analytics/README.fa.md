@@ -223,7 +223,6 @@ scripts/
   scrub_paths.py                  حذف مسیر محلی ثبت‌شده توسط Excel هنگام ذخیره
 tests/                            تست‌های pytest (ساختار، فرمول، داده، قالب)
 screenshots/                      تصاویر PNG از فایل نهایی
-.github/workflows/ci.yml          بازسازی + اعتبارسنجی + تست در Ubuntu
 ```
 
 ## سلب مسئولیت
