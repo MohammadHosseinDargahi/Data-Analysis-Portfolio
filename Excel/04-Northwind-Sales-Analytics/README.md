@@ -282,7 +282,6 @@ scripts/
   scrub_paths.py                  strip local paths Excel embeds on save
 tests/                            pytest suite (structure, formulas, data, style)
 screenshots/                      PNG captures of the finished workbook
-.github/workflows/ci.yml          build + validate + test on Ubuntu
 ```
 
 ## Disclaimer
