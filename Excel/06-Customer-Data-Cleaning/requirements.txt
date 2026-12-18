@@ -1,0 +1,5 @@
+# Read-only validation and tests (scripts/validate_output.py, tests/).
+# The workbook itself is polished through Microsoft Excel COM
+# (scripts/format_workbook.ps1), not through Python.
+openpyxl>=3.1.5
+pytest>=8.0
