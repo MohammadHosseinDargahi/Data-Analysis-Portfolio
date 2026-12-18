@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tests & tooling
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Excel temp / lock files
+~$*.xlsx
+~$*.xls
+*.tmp
+*.bak
+
+# Local exports and scratch files
+exports/
+*.local.*
+Thumbs.db
+desktop.ini

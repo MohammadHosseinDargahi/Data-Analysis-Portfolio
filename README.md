@@ -2,19 +2,16 @@
 
 Welcome to my data analysis portfolio. This repository showcases practical projects in data analysis, data cleaning, reporting, and workflow automation using Microsoft Excel and Google Sheets.
 
+Each project folder contains the workbook, screenshots, and documentation. Click any preview to explore the project.
+
 ## Excel Projects
 
-1. **[01. Medical Cost Data Analysis](./Excel/01-Medical-Cost-Analysis)**
-   - Analysis of medical insurance charges based on regional grouping, BMI categories, and smoking status.
-   - Includes summary reports and pivot table breakdowns.
-
-2. **[02. Excel Data Cleaning](./Excel/02-Excel-Data-Cleaning)**
-   - End-to-end data cleaning, text manipulation, and formatting using standard Excel formulas.
-   - Extracts keys, cleans phone numbers, handles dates, and standardizes addresses.
-
-3. **[03. Global Economic Analysis](./Excel/03-Global-Economic-Analysis)**
-   - Advanced Excel data analysis using `XLOOKUP`, dynamic array functions (`FILTER`, `SORT`), and GDP ranking.
-   - Interactive country lookup, proximity analysis, and filtered indicator reports.
+| Preview | Project | Highlights |
+| :---: | --- | --- |
+| [<img src="./Excel/01-Medical-Cost-Analysis/screenshots/summary-report.png" width="300" alt="Medical cost analysis summary report">](./Excel/01-Medical-Cost-Analysis) | **[01. Medical Cost Data Analysis](./Excel/01-Medical-Cost-Analysis)** | Analysis of medical insurance charges by regional grouping, BMI categories, and smoking status, with summary reports and pivot table breakdowns. |
+| [<img src="./Excel/02-Excel-Data-Cleaning/screenshots/cleaning-results.png" width="300" alt="Excel data cleaning results">](./Excel/02-Excel-Data-Cleaning) | **[02. Excel Data Cleaning](./Excel/02-Excel-Data-Cleaning)** | End-to-end data cleaning, text manipulation, and formatting with standard Excel formulas: extracts keys, cleans phone numbers, handles dates, and standardises addresses. |
+| [<img src="./Excel/03-Global-Economic-Analysis/screenshots/global-economic-results.png" width="300" alt="Global economic analysis results">](./Excel/03-Global-Economic-Analysis) | **[03. Global Economic Analysis](./Excel/03-Global-Economic-Analysis)** | Advanced Excel analysis with `XLOOKUP`, dynamic array functions (`FILTER`, `SORT`), and GDP ranking — including an interactive country lookup, proximity analysis, and filtered indicator reports. |
+| [<img src="./Excel/05-User-Registration-System/screenshots/dashboard.png" width="300" alt="User registration and validation system dashboard">](./Excel/05-User-Registration-System) | **[05. User Registration & Validation System](./Excel/05-User-Registration-System)** | A complete, macro-free registration system: protected data-entry form, 10 validation rules (mobile, national ID mod-11 checksum, Jalali leap-year dates, dependent province/city dropdowns), automatic status detection, and a live dashboard with 6 KPIs and 4 charts. Backed by a reproducible Python builder, 120 synthetic sample records, and 100 automated tests. |
 
 ## Google Sheets Projects
 
