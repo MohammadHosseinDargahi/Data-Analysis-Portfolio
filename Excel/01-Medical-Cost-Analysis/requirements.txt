@@ -1,0 +1,8 @@
+# Read-only validation and tests (scripts/validate_workbook.py, tests/).
+# The workbook itself is built and polished through Microsoft Excel COM
+# (scripts/build_workbook.ps1), not through Python - see the README.
+openpyxl>=3.1.5
+pytest>=8.0
+# Only needed to regenerate README screenshots (scripts/make_screenshots.ps1)
+PyMuPDF>=1.24
+Pillow>=10.0

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments / local config
+.venv/
+venv/
+.env
+
+# Excel lock/temp files (the workbook itself IS tracked)
+~$*.xlsx
+*.tmp
+*.printfix.xlsx
+*.scrubbed.xlsx
+
+# Screenshot intermediates (PNGs in screenshots/ ARE tracked)
+screenshots/_pdf/
+
+# OS noise
+.DS_Store
+Thumbs.db
