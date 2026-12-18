@@ -1,13 +1,18 @@
 <#
 .SYNOPSIS
-  Capture sheet screenshots from the finished workbook via Excel.
+  Capture sheet screenshots from the finished workbook via Excel PDF export.
 
 .DESCRIPTION
-  For each target range: open the workbook in a fresh Excel instance,
-  copy the range as a picture and export it as PNG into the screenshots
-  folder (the images referenced by README.md / README.fa.md).  A fresh
-  Excel instance per target avoids clipboard races that otherwise leave
-  some pictures blank; undersized exports are retried once.
+  Exports each target sheet to PDF through Excel's own print pipeline
+  (screenshots/_pdf/*.pdf), then renders the PDFs to PNG at print
+  resolution with scripts/render_screenshots.py.  Print-based rendering
+  keeps the original aspect ratio and text sharpness — unlike screen
+  copies pasted into a chart object, which stretch the image and can
+  leave it unreadable.  Multi-page sheets (the guide) are stitched
+  vertically by the render script.
+
+  Requires: Microsoft Excel (to export PDFs) and Python with PyMuPDF
+  and Pillow (pip install PyMuPDF Pillow) for the rendering step.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\make_screenshots.ps1
@@ -18,63 +23,73 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$PdfDir = Join-Path $OutDir "_pdf"
+New-Item -ItemType Directory -Force -Path $PdfDir | Out-Null
 
-# Persian sheet names can be mangled by the console code page in
-# Windows PowerShell 5.1; the guide sheet is therefore addressed by
-# its tab index (2) as well as by name.
+# Sheet indexes are fallbacks for the Persian guide sheet (index 2),
+# whose name can be mangled by the Windows PowerShell 5.1 code page.
 $targets = @(
-    @{ Sheet = "Dashboard";     Index = 1;  Range = "A1:R41";  File = "dashboard.png" },
-    @{ Sheet = "Guide";         Index = 2;  Range = "A1:B31";  File = "guide.png" },
-    @{ Sheet = "Monthly";       Index = 4;  Range = "A1:L30";  File = "monthly.png" },
-    @{ Sheet = "Quarterly";     Index = 3;  Range = "A1:L22";  File = "quarterly.png" },
-    @{ Sheet = "Category Rank"; Index = 6;  Range = "A1:L22";  File = "category-rank.png" },
-    @{ Sheet = "OrderDetails";  Index = 12; Range = "A1:J16";  File = "order-details.png" }
+    @{ Sheet = "Dashboard";     Index = 1;  File = "dashboard.pdf" },
+    @{ Sheet = "Guide";         Index = 2;  File = "guide.pdf" },
+    @{ Sheet = "Monthly";       Index = 4;  File = "monthly.pdf" },
+    @{ Sheet = "Quarterly";     Index = 3;  File = "quarterly.pdf" },
+    @{ Sheet = "Category Rank"; Index = 6;  File = "category-rank.pdf" },
+    @{ Sheet = "OrderDetails";  Index = 12; File = "order-details.pdf" }
 )
 
-function Capture-One($Target, $OutPath, [bool]$FixedSize = $false) {
-    $excel = New-Object -ComObject Excel.Application
-    $excel.Visible = $true
-    $excel.DisplayAlerts = $false
-    try {
-        $wb = $excel.Workbooks.Open($Path, 0, $false)
+$excel = New-Object -ComObject Excel.Application
+$excel.Visible = $false
+$excel.DisplayAlerts = $false
+try {
+    $wb = $excel.Workbooks.Open($Path, 0, $false)
+    $excel.CalculateFull()
+    Start-Sleep -Seconds 2
+
+    foreach ($t in $targets) {
         $ws = $null
-        try { $ws = $wb.Worksheets.Item($Target.Sheet) } catch { $ws = $wb.Worksheets.Item($Target.Index) }
-        $ws.Activate()
-        $rng = $ws.Range($Target.Range)
-        $rng.Select()
-        $rng.CopyPicture(
-            [Microsoft.Office.Interop.Excel.XlPictureAppearance]::xlScreen,
-            [Microsoft.Office.Interop.Excel.XlCopyPictureFormat]::xlBitmap)
-        $tmp = $excel.Workbooks.Add()
-        $cs = $tmp.Worksheets.Item(1)
-        $cs.Activate()
-        if ($FixedSize) {
-            $co = $cs.ChartObjects().Add(0, 0, 800, 600)
-        } else {
-            $co = $cs.ChartObjects().Add(0, 0, [Math]::Max(200, $rng.Width), [Math]::Max(120, $rng.Height))
+        try { $ws = $wb.Worksheets.Item($t.Sheet) } catch { $ws = $wb.Worksheets.Item($t.Index) }
+
+        # Best-effort fit-to-page settings (property names differ
+        # between Excel versions; the workbook already carries them).
+        $wide = 1; $tall = 1
+        if ($t.File -eq "guide.pdf") { $tall = 0 }  # tall sheet: paginate height, stitched later
+        try { $ws.PageSetup.FitToPagesWide = $wide } catch {}
+        try { $ws.PageSetup.FitToPagesTall = $tall } catch {}
+        try { $ws.PageSetup.FitToWidth = $wide } catch {}
+        try { $ws.PageSetup.FitToHeight = $tall } catch {}
+
+        if ($t.File -eq "order-details.pdf") {
+            # The data table is 2,155 rows; capture its first screenful
+            # with a temporary print area (discarded, workbook not saved).
+            $ws.PageSetup.Orientation = 2            # landscape
+            $ws.PageSetup.PaperSize = 9              # A4
+            $ws.PageSetup.PrintArea = "A1:J16"
         }
-        $co.Chart.Paste()
-        $co.Chart.Export($OutPath, "PNG")
-        $tmp.Close($false)
-        $wb.Close($false)
-    } finally {
-        $excel.Quit()
+
+        # No print header/footer in captures (the render step also
+        # trims those bands); workbook itself is not saved afterwards.
+        try { $ws.PageSetup.OddHeader.Center.Text = "" } catch {}
+        try { $ws.PageSetup.OddHeader.Left.Text = "" } catch {}
+        try { $ws.PageSetup.OddHeader.Right.Text = "" } catch {}
+        try { $ws.PageSetup.OddFooter.Center.Text = "" } catch {}
+        try { $ws.PageSetup.OddFooter.Left.Text = "" } catch {}
+        try { $ws.PageSetup.OddFooter.Right.Text = "" } catch {}
+
+        $pdf = Join-Path $PdfDir $t.File
+        $ws.ExportAsFixedFormat(
+            [Microsoft.Office.Interop.Excel.XlFixedFormatType]::xlTypePDF, $pdf)
+        Write-Output "Exported $pdf"
     }
+    $wb.Close($false)
+} finally {
+    $excel.Quit()
 }
 
-foreach ($t in $targets) {
-    $out = Join-Path $OutDir $t.File
-    # Sized export first for the tall guide sheet (avoids clipping);
-    # fixed 800x600 export is the reliable fallback for other sheets.
-    $useFixed = ($t.File -ne "guide.png")
-    Capture-One $t $out $useFixed
-    $attempt = 0
-    while ((Test-Path $out) -and (Get-Item $out).Length -lt 5000 -and $attempt -lt 3) {
-        $attempt++
-        Write-Output "Retrying $($t.File) (attempt $attempt)"
-        Capture-One $t $out (-not $useFixed)
-    }
-    Write-Output "Wrote $out ($((Get-Item $out).Length) bytes)"
+# Render PDFs to PNG at print resolution (no stretching, sharp text).
+$render = Join-Path $PSScriptRoot "render_screenshots.py"
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    python $render --pdf-dir $PdfDir --out-dir $OutDir
+} else {
+    Write-Output "NOTE: python not found - render the PDFs with scripts\render_screenshots.py manually."
 }
 Write-Output "Screenshots written to $OutDir"

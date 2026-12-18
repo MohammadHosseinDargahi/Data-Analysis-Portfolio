@@ -11,6 +11,9 @@ venv/
 *.tmp.xlsx
 *.transformed.xlsx
 
+# Screenshot intermediates (PDFs exported by make_screenshots.ps1)
+screenshots/_pdf/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

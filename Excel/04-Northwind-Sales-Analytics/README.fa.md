@@ -68,7 +68,9 @@
 
 ### برگهٔ راهنما — مستندات فارسی داخل فایل
 
-![برگهٔ راهنمای فارسی](screenshots/guide.png)
+![برگهٔ راهنمای فارسی، بخش اول](screenshots/guide.png)
+
+![برگهٔ راهنمای فارسی، بخش دوم — کنترل کیفیت، سلب مسئولیت و ناوبری](screenshots/guide-continued.png)
 
 ---
 
@@ -221,6 +223,7 @@ scripts/
   scrub_paths.py                  حذف مسیر محلی ثبت‌شده توسط Excel هنگام ذخیره
 tests/                            تست‌های pytest (ساختار، فرمول، داده، قالب)
 screenshots/                      تصاویر PNG از فایل نهایی
+.github/workflows/ci.yml          بازسازی + اعتبارسنجی + تست در Ubuntu
 ```
 
 ## سلب مسئولیت

@@ -78,7 +78,9 @@ workflow, and the data disclaimer.
 
 ### Guide sheet — Persian documentation inside the workbook
 
-![Persian guide sheet](screenshots/guide.png)
+![Persian guide sheet, part 1](screenshots/guide.png)
+
+![Persian guide sheet, part 2 — quality controls, disclaimer and navigation](screenshots/guide-continued.png)
 
 ---
 
@@ -282,6 +284,7 @@ scripts/
   scrub_paths.py                  strip local paths Excel embeds on save
 tests/                            pytest suite (structure, formulas, data, style)
 screenshots/                      PNG captures of the finished workbook
+.github/workflows/ci.yml          build + validate + test on Ubuntu
 ```
 
 ## Disclaimer
