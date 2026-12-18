@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Excel temporary / lock files
+~$*.xlsx
+*.tmp.xlsx
+*.transformed.xlsx
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
